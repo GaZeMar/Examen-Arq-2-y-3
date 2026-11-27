@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen de CPU y Memoria de la computadora</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff5ed;color:#30221d;font:1rem/1.55 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:24px 16px 56px}header,section,fieldset{background:white;border:1px solid #e5cbbb;border-radius:14px;padding:18px;margin:0 0 18px}header{border-top:6px solid #9c391e}h1{margin:0;line-height:1.15;font-size:clamp(1.8rem,5vw,2.6rem)}h2{line-height:1.2}legend{font-weight:700;padding:0 5px}label{display:block;margin:6px 0}label.op{display:flex;gap:10px;align-items:baseline;padding:5px}input,textarea,button{font:inherit}input:not([type=radio]),textarea{width:100%;border:1px solid #8f746a;border-radius:7px;padding:10px}textarea{min-height:130px;resize:vertical}button,.boton{display:inline-block;background:#883019;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;margin:8px 8px 4px 0;text-decoration:none;cursor:pointer}button:disabled{opacity:.55}#barra{position:sticky;top:0;z-index:1;background:#ffe6d3;border:1px solid #e5b79c;border-radius:8px;padding:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}#reloj{font-weight:800;font-variant-numeric:tabular-nums}#aviso{color:#7f2b18;font-weight:650}a{color:#883019}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}
+
+body{background:#fff4de}main{max-width:900px}header{background:linear-gradient(112deg,#ffdd76,#ffae50 62%,#f57d56);color:#491a0e;border:0;padding:clamp(24px,5vw,46px);box-shadow:0 12px 28px #8d250923}header p{margin:0 0 10px;font-weight:700}
+section,fieldset{border-color:#efcaa8;padding:clamp(14px,3vw,24px);min-width:0}h2,legend{color:#812816}label.op{border-radius:8px}label.op:hover,.op:has(input:checked){background:#fff0ce}input[type=radio]{accent-color:#aa311e}
+button,.boton{background:#a32e1b}button:hover,.boton:hover{background:#7e2114}:focus-visible{outline:3px solid #ad401e;outline-offset:3px}#barra{background:#ffdc88;color:#501c10;box-shadow:0 4px 12px #64280926}
+#examen ol{background:#fff0cf;border-left:4px solid #e2582d;border-radius:8px;padding:12px 16px 12px 42px}select{display:block;width:100%;font:inherit;padding:10px;border:1px solid #ae7457;border-radius:8px;background:#fff;color:#30221d;margin-top:5px}
+#datos{background:linear-gradient(115deg,#ffdd78,#ffad65);color:#621e12;border-left:7px solid #a32e1b;border-radius:12px;padding:18px 22px;overflow-wrap:anywhere}#nombreFinal,#correoFinal{margin:0;line-height:1.2;font-weight:800}#nombreFinal{font-size:clamp(1.8rem,5vw,3rem)}#correoFinal{font-size:clamp(1.25rem,4vw,2rem);margin-top:8px}#nota{font-weight:800;color:#812816}
+</style></head><body><main>
+<header><p>Arquitectura de Computadoras</p><h1>Examen de CPU y Memoria de la computadora</h1></header>
+<section id="inicio"><h2>Antes de iniciar</h2><p>Tienes 45 minutos y hasta tres intentos por correo en este navegador. Al iniciar se consume un intento. Si recargas, puedes continuar con el mismo correo y el tiempo restante.</p><p><strong>100 puntos en total.</strong> 20 preguntas de opción múltiple (4 puntos cada una) y 5 correspondencias (4 puntos cada una, 20 en total).</p>
+<form id="identidad"><label for="nombre">Nombre completo</label><input id="nombre" required maxlength="120" autocomplete="name"><label for="correo">Correo electrónico</label><input id="correo" type="email" required maxlength="254" autocomplete="email"><button>Iniciar o reanudar</button><button type="button" id="consultar">Ver último resultado</button></form></section>
+<div id="barra" hidden><span id="persona"></span><span id="reloj" aria-label="Tiempo restante"></span></div>
+<p id="aviso" role="status"></p><form id="examen" hidden></form>
+<section id="resultado" hidden><h2>Resultado del examen</h2><div id="datos"><p id="nombreFinal"></p><p id="correoFinal"></p></div><p id="intentoFinal"></p><p id="nota"></p><button id="descargar">Descargar comprobante</button><a id="enviar" class="boton">Preparar correo al docente</a><button id="volver">Volver al inicio</button><p>Adjunta el comprobante descargado al correo. El comprobante incluye la calificación y las respuestas.</p><details><summary>Ver respuestas registradas</summary><pre id="respuestas"></pre></details></section>
+<footer><a href="https://openstax.org/books/introduction-computer-science/pages/5-5-memory-hierarchy" target="_blank" rel="noopener">Referencia · OpenStax, jerarquía de memoria</a></footer>
+</main><script>
+'use strict';
+const preguntas=[
+ [
+  "¿Qué componente compara dos números enteros?",
+  "Unidad de control|ALU|Contador de programa|Caché L1",
+  1
+ ],
+ [
+  "¿En qué etapa se interpreta el código de operación?",
+  "Captación|Ejecución|Escritura|Decodificación",
+  3
+ ],
+ [
+  "¿Qué registro contiene la dirección de la siguiente instrucción por captar?",
+  "Contador de programa|Registro de instrucción|Registro de estado|Puntero de pila",
+  0
+ ],
+ [
+  "A opera a 3 GHz y 1 ciclo por instrucción. B opera a 4 GHz y 2 ciclos por instrucción. Con el mismo número de instrucciones, ¿cuál termina primero?",
+  "B por su frecuencia|Ambos por igual|A por ejecutar más instrucciones por segundo|B por usar más ciclos por instrucción",
+  2
+ ],
+ [
+  "Un programa reparte doce imágenes independientes entre varios hilos. Con rendimiento similar por núcleo y recursos suficientes, ¿qué cambio probablemente reduce el tiempo?",
+  "De 2 a 8 núcleos|Duplicar capacidad del SSD con igual velocidad|Duplicar RAM de 16 GB si solo usa 4 GB|Ejecutar todo en un hilo",
+  0
+ ],
+ [
+  "El programa consulta repetidamente la misma tabla, que encuentra en caché. ¿Qué principio explica la ventaja?",
+  "Localidad espacial|Localidad temporal|Paginación|Persistencia",
+  1
+ ],
+ [
+  "¿Cuál es el orden típico de menor a mayor tiempo de acceso?",
+  "L1 → registros → RAM → SSD|Registros → RAM → L1 → SSD|SSD → RAM → L1 → registros|Registros → L1 → RAM → SSD",
+  3
+ ],
+ [
+  "La RAM llega al 98 %, hay paginación frecuente y la CPU ronda el 30 %. ¿Qué cambio atiende directamente la falta de memoria física?",
+  "Más núcleos|SSD de mayor capacidad|Más RAM|Monitor más rápido",
+  2
+ ],
+ [
+  "Se corta la energía mientras se edita un informe sin autoguardado. La versión anterior ya estaba escrita en el SSD. ¿Qué ocurre?",
+  "La RAM conserva los cambios y el SSD pierde la versión anterior|Persiste la versión guardada y se pierden los cambios que solo estaban en RAM|La caché guarda los cambios|Se pierden ambas versiones",
+  1
+ ],
+ [
+  "El firmware de arranque se conserva al desconectar el equipo y admite actualizaciones. ¿En qué memoria podría estar?",
+  "Flash no volátil|DRAM|SRAM de caché L1|Registros generales",
+  0
+ ],
+ [
+  "Un HDD atiende muchas lecturas pequeñas dispersas durante el arranque. ¿Qué mejora cabe esperar con un SSD?",
+  "Más frecuencia de CPU|Más RAM física|Menor latencia de acceso a datos dispersos|Menos instrucciones del sistema operativo",
+  2
+ ],
+ [
+  "Un laboratorio necesita guardar 6 TB en una sola unidad, al menor costo por TB. ¿Qué cotización cumple?",
+  "SSD 8 TB por $12,000|HDD 4 TB por $1,600|SSD 4 TB por $5,000|HDD 8 TB por $3,200",
+  3
+ ],
+ [
+  "Al abrir un programa instalado en el SSD, ¿a qué componente se cargan las partes que necesita mantener en memoria principal?",
+  "Flash de arranque|RAM|Registros|Caché L1 directamente desde SSD",
+  1
+ ],
+ [
+  "Una simulación de un solo hilo satura uno de ocho núcleos y apenas utiliza RAM y SSD. ¿Qué característica interesa al cambiar la CPU?",
+  "Más núcleos totales|Compatibilidad con SSD de mayor capacidad|Mayor rendimiento por núcleo en esa simulación|Posibilidad de instalar más RAM",
+  2
+ ],
+ [
+  "¿Qué función cumple la unidad de control?",
+  "Coordina las señales del procesador|Guarda archivos permanentemente|Aumenta la capacidad de la RAM|Genera la señal de video",
+  0
+ ],
+ [
+  "¿Qué técnica aprovecha la localidad espacial?",
+  "Vaciar la caché|Cargar un bloque con direcciones vecinas|Desactivar la caché|Leer únicamente el byte solicitado",
+  1
+ ],
+ [
+  "¿Qué distingue a la SRAM de la DRAM?",
+  "Es no volátil|Necesita refresco periódico|Retiene bits sin refresco mientras recibe energía|Usa platos magnéticos",
+  2
+ ],
+ [
+  "Si la caché resuelve 95 de 100 accesos, ¿cuál es la tasa de fallos?",
+  "95 %|50 %|10 %|5 %",
+  3
+ ],
+ [
+  "Con igual frecuencia y número de instrucciones, ¿qué CPU termina antes?",
+  "La de menor promedio de ciclos por instrucción|La de mayor almacenamiento|La de mayor promedio de ciclos por instrucción|Ambas siempre terminan juntas",
+  0
+ ],
+ [
+  "¿Qué mide la latencia de memoria?",
+  "La energía por lectura|El tiempo necesario para atender un acceso|La capacidad total|El número de canales",
+  1
+ ]
+];
+const parejas=[["TLB",3],["DRAM",4],["Decodificador de instrucciones",0],["Ancho de banda",1],["Relleno de línea de caché",2]];
+const definiciones=["Interpreta el código de operación de una instrucción.","Cantidad de datos transferidos por unidad de tiempo.","Carga un bloque en caché para atender un fallo cuando corresponde.","Guarda traducciones recientes de direcciones virtuales a físicas.","Conserva bits mediante refresco periódico."];
+const $=id=>document.getElementById(id);
+const formulario=$('identidad'), examen=$('examen');
+const DURACION=45*60*1000, LIMITE=3;
+const espacio='examen-arquitectura-v2:'+location.pathname.replace(/index\.html$/,'')+':';
+let correoActivo='', intento=null, reloj, mostrado;
+function leer(correo){return JSON.parse(localStorage.getItem(espacio+correo)||'[]');}
+function guardar(correo,historial){localStorage.setItem(espacio+correo,JSON.stringify(historial));}
+function mensaje(t){$('aviso').textContent=t;}
+function nodo(tag,texto){const el=document.createElement(tag);el.textContent=texto;return el;}
+function campo(titulo){const el=nodo('fieldset','');el.append(nodo('legend',titulo));examen.append(el);return el;}
+function capturar(){
+ const f=new FormData(examen);
+ return {op:preguntas.map((_,i)=>Number(f.get('p'+i)??-1)), abiertas:parejas.map((_,i)=>String(f.get('a'+i)??''))};
+}
+function mostrar(a){
+ intento=a; $('inicio').hidden=true; $('resultado').hidden=true; $('barra').hidden=false;
+ $('persona').textContent=a.nombre+' · Intento '+a.numero+' de '+LIMITE;
+ examen.replaceChildren(nodo('h2','I. Opción múltiple · 80 puntos'));
+ preguntas.forEach(([p,op],i)=>{
+  const f=campo((i+1)+'. '+p);
+  op.split('|').forEach((v,j)=>{
+   const l=nodo('label',''), r=document.createElement('input');
+   l.className='op';r.type='radio';r.name='p'+i;r.value=j;r.checked=a.op[i]===j;
+   l.append(r,'ABCD'[j]+') '+v);f.append(l);
+  });
+ });
+ examen.insertAdjacentHTML('beforeend','<h2>II. Relacionar columnas · 20 puntos</h2><p>Selecciona la definición de cada concepto. Cada acierto vale 4 puntos.</p>');
+ const lista=nodo('ol',''); lista.type='A';
+ definiciones.forEach(d=>lista.append(nodo('li',d)));
+ examen.append(lista);
+ parejas.forEach(([concepto],i)=>{
+  const f=campo((21+i)+'. '+concepto), l=nodo('label','Definición correspondiente'), s=document.createElement('select');
+  s.name='a'+i;
+  s.append(new Option('Selecciona una letra',''));
+  definiciones.forEach((d,j)=>s.append(new Option('ABCDE'[j]+' · '+d,String(j))));
+  s.value=a.abiertas[i]??'';
+  l.append(s);f.append(l);
+ });
+ examen.append(nodo('button','Entregar examen'));examen.hidden=false;mensaje('');
+ clearInterval(reloj);reloj=setInterval(actualizar,250);actualizar();
+}
+function actualizar(){
+ if(!intento)return;
+ const s=Math.max(0,Math.ceil((intento.vence-Date.now())/1000));
+ $('reloj').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ if(!s) finalizar(true);
+}
+function persistir(){
+ if(!intento)return;
+ try{
+  const h=leer(correoActivo), i=h.findIndex(a=>a.folio===intento.folio);
+  if(i<0||h[i].fin)return;
+  const datos=capturar();
+  guardar(correoActivo,h.map((a,j)=>j===i?{...a,...datos}:a));
+  Object.assign(intento,datos);
+ }catch{mensaje('No se pudo guardar el borrador. Verifica el almacenamiento de tu navegador.');}
+}
+function finalizar(porTiempo){
+ if(!intento)return;
+ try{
+  const h=leer(correoActivo), i=h.findIndex(a=>a.folio===intento.folio);
+  if(i<0)throw new Error('El intento ya no está disponible.');
+  if(!h[i].fin){
+   const a={...h[i],...(porTiempo?h[i]:capturar()),fin:new Date().toISOString(),motivo:porTiempo?'Tiempo agotado':'Entrega manual'};
+   a.puntos=a.op.reduce((s,x,j)=>s+(x===preguntas[j][2]?4:0),0);
+   a.relacion=a.abiertas.reduce((s,x,j)=>s+(x===String(parejas[j][1])?4:0),0);
+   h[i]=a;guardar(correoActivo,h);
+  }
+  resultado(h[i]);
+ }catch(e){clearInterval(reloj);mensaje('No se pudo registrar la entrega. '+e.message);}
+}
+function detalle(a){
+ return preguntas.map(([p],i)=>(i+1)+'. '+p+'\nRespuesta: '+('ABCD'[a.op[i]]??'Sin respuesta'))
+ .concat(parejas.map(([p],i)=>(21+i)+'. '+p+'\nRespuesta: '+(a.abiertas[i]===''?'Sin respuesta':definiciones[Number(a.abiertas[i])]))).join('\n\n');
+}
+function resumen(a){
+ return ['Examen de CPU y Memoria de la computadora','Nombre: '+a.nombre,'Correo: '+a.correo,'Intento: '+a.numero+' de '+LIMITE,'Folio local: '+a.folio,'Entrega: '+new Date(a.fin).toLocaleString('es-MX')+' ('+a.motivo+')','Opción múltiple: '+a.puntos+'/80','Relacionar columnas: '+a.relacion+'/20','Calificación final: '+(a.puntos+a.relacion)+'/100'].join('\n');
+}
+function resultado(a){
+ clearInterval(reloj);intento=null;mostrado=a;
+ $('inicio').hidden=true;$('barra').hidden=true;examen.hidden=true;$('resultado').hidden=false;mensaje('');
+ $('nombreFinal').textContent=a.nombre;
+ $('correoFinal').textContent=a.correo;
+ $('intentoFinal').textContent='Intento '+a.numero+' de '+LIMITE;
+ $('nota').textContent=(a.puntos+a.relacion)+'/100 puntos · Opción múltiple '+a.puntos+'/80 · Relacionar columnas '+a.relacion+'/20';
+ $('respuestas').textContent=detalle(a);
+ $('enviar').href='mailto:gabrielzepeda@uan.edu.mx?subject='+encodeURIComponent('Examen Arquitectura · '+a.nombre+' · Intento '+a.numero)+'&body='+encodeURIComponent(resumen(a)+'\n\nAdjunto el comprobante con mis respuestas.');
+ $('resultado').scrollIntoView();
+}
+function operacion(soloConsultar){
+ if(!formulario.reportValidity())return;
+ const nombre=$('nombre').value.trim(), correo=$('correo').value.trim().toLowerCase();
+ if(!nombre){mensaje('Escribe tu nombre completo.');return;}
+ try{
+  const h=leer(correo), ultimo=h.at(-1);correoActivo=correo;
+  if(soloConsultar){
+   const previo=h.filter(a=>a.fin).at(-1);
+   if(previo)resultado(previo);else mensaje('Aún no hay resultados para este correo en este navegador.');
+   return;
+  }
+  if(ultimo&&!ultimo.fin){mostrar(ultimo);return;}
+  if(h.length>=LIMITE){resultado(ultimo);mensaje('Ya utilizaste los tres intentos disponibles para este correo en este navegador.');return;}
+  const a={nombre,correo,numero:h.length+1,folio:crypto.randomUUID?.()??String(Date.now())+'-'+Math.random().toString(36).slice(2),vence:Date.now()+DURACION,op:Array(preguntas.length).fill(-1),abiertas:Array(parejas.length).fill('')};
+  guardar(correo,[...h,a]);mostrar(a);
+ }catch{mensaje('El navegador no permite guardar los intentos. Abre el examen en un perfil normal con almacenamiento habilitado.');}
+}
+formulario.onsubmit=e=>{e.preventDefault();operacion(false);};
+$('consultar').onclick=()=>operacion(true);
+examen.oninput=()=>{if(intento&&Date.now()>=intento.vence)finalizar(true);else persistir();};
+examen.onsubmit=e=>{e.preventDefault();if(intento&&confirm('¿Entregar este intento?'))finalizar(Date.now()>=intento.vence);};
+$('volver').onclick=()=>{$('resultado').hidden=true;$('inicio').hidden=false;mensaje('');$('nombre').focus();};
+$('descargar').onclick=()=>{
+ const url=URL.createObjectURL(new Blob(['\ufeff'+resumen(mostrado)+'\n\n'+detalle(mostrado)],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='Examen_Arquitectura_'+mostrado.folio+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+addEventListener('storage',e=>{
+ if(!intento||e.key!==espacio+correoActivo)return;
+ try{const a=leer(correoActivo).find(x=>x.folio===intento.folio);if(a?.fin)resultado(a);}catch{}
+});
+</script></body></html>
